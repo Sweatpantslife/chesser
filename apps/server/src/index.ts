@@ -9,6 +9,7 @@ import { Session } from './ws.js';
 import { FriendRoomManager } from './friends/rooms.js';
 import { FriendSession } from './friends/ws.js';
 import { HOST, LOG_ENABLED, PORT, TRUST_PROXY, WEB_DIR } from './config.js';
+import { toFastifyTrustProxy } from './trust-proxy.js';
 import { probeTablebase } from './tablebase.js';
 import { shutdownLocalTablebase } from './tablebase-local.js';
 import { probeExplorer } from './explorer.js';
@@ -35,7 +36,7 @@ import { socialStore } from './social/store.js';
 import { trustStore } from './trust/store.js';
 import type { ExplorerDb } from '@chesser/shared';
 
-// trustProxy: opt-in via TRUST_PROXY (see config.ts) — required behind a
+// trustProxy: opt-in via TRUST_PROXY (see config.ts and trust-proxy.ts) — required behind a
 // reverse proxy so per-IP rate limiting sees real client addresses.
 // bodyLimit: an explicit cap on request bodies (matches Fastify's default of
 // 1 MiB rather than relying on it) — the largest legitimate payloads are the
@@ -47,7 +48,7 @@ const app = Fastify({
   loggerInstance: logger,
   disableRequestLogging: !LOG_ENABLED,
   genReqId,
-  trustProxy: TRUST_PROXY,
+  trustProxy: toFastifyTrustProxy(TRUST_PROXY),
   bodyLimit: 1_048_576,
 });
 // 5xx: log + report (CHESSER_SENTRY_DSN, no-op when unset) + generic body.

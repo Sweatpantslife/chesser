@@ -4,6 +4,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import type { CoachMoveFacts, CoachWeaknessFacts } from '@chesser/shared';
 import { registerCoachRoutes, validateExplainBody, LruCache, stableStringify, TokenBucketLimiter, type CoachRouteOptions } from './routes.js';
 import type { CoachCompletionInput, CoachProvider } from './provider.js';
+import { toFastifyTrustProxy } from '../trust-proxy.js';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -295,7 +296,7 @@ test('behind one trusted hop (trustProxy: 1) buckets key on the proxy-appended I
   // trustProxy: 1 = what config.ts produces for TRUST_PROXY=1. NEVER `true`:
   // trusting the whole chain would resolve req.ip to the LEFTMOST (client-
   // controlled) X-Forwarded-For entry and reopen the spoofing hole.
-  const app = Fastify({ trustProxy: 1 });
+  const app = Fastify({ trustProxy: toFastifyTrustProxy(1) });
   registerCoachRoutes(app, { provider, rateCapacity: 1, rateRefillPerMinute: 1, now: () => 9_000_000 });
   await app.ready();
   t.after(() => app.close());

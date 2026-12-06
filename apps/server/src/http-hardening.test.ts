@@ -21,6 +21,7 @@ import {
   registerSecurityHeaders,
 } from './security-headers.js';
 import { registerProxyGuards, type ProxyGuardOptions } from './proxy-guard.js';
+import { toFastifyTrustProxy } from './trust-proxy.js';
 
 // ---------------------------------------------------------------------------
 // Security headers
@@ -114,7 +115,7 @@ test('connect-src includes ws/wss for the request host, and skips a malformed Ho
 });
 
 test('HSTS is sent only when the request arrived over TLS (via trusted proxy)', async (t) => {
-  const app = Fastify({ trustProxy: 1 });
+  const app = Fastify({ trustProxy: toFastifyTrustProxy(1) });
   registerSecurityHeaders(app);
   app.get('/api/ping', async () => ({ ok: true }));
   await app.ready();
